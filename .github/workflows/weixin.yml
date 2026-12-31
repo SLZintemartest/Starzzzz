@@ -28,6 +28,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip3 install -r requirements.txt
+      - name: Generate config.txt
+        run: |
+          cat << 'EOF' > config.txt
+          ${{ secrets.CONFIG_TXT }}
+          EOF
       - name: weixin
         run: |
           python3 main.py
