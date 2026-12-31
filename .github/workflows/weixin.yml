@@ -29,10 +29,22 @@ jobs:
           python -m pip install --upgrade pip
           pip3 install -r requirements.txt
       - name: Generate config.txt
+        env:
+          CONFIG_TXT: ${{ secrets.CONFIG_TXT }}
         run: |
-          cat << 'EOF' > config.txt
-          ${{ secrets.CONFIG_TXT }}
-          EOF
+          printf '%s\n' "$CONFIG_TXT" > config.txt
+          python3 -c '
+          s = open("config.txt", encoding="utf-8").read().strip()
+          if not s:
+              print("ERROR: CONFIG_TXT is empty!")
+              exit(1)
+          try:
+              eval(s)
+              print("Config syntax OK!")
+          except SyntaxError as e:
+              print(f"SyntaxError at line {e.lineno}, column {e.offset}")
+              exit(1)
+          '
       - name: weixin
         run: |
           python3 main.py
