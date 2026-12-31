@@ -7,7 +7,6 @@ from requests import get, post
 from datetime import datetime, date
 from zhdate import ZhDate
 import sys
-import os
 
 
 def get_color():
@@ -28,9 +27,7 @@ def get_access_token():
         access_token = get(post_url).json()['access_token']
     except KeyError:
         print("获取access_token失败，请检查app_id和app_secret是否正确")
-        os.system("pause")
         sys.exit(1)
-    # print(access_token)
     return access_token
 
 
@@ -40,9 +37,7 @@ def get_weather(province, city):
         city_id = cityinfo.cityInfo[province][city]["AREAID"]
     except KeyError:
         print("推送消息失败，请检查省份或城市是否正确")
-        os.system("pause")
         sys.exit(1)
-    # city_id = 101280101
     # 毫秒级时间戳
     t = (int(round(time() * 1000)))
     headers = {
@@ -55,7 +50,6 @@ def get_weather(province, city):
     response.encoding = "utf-8"
     response_data = response.text.split(";")[0].split("=")[-1]
     response_json = eval(response_data)
-    # print(response_json)
     weatherinfo = response_json["weatherinfo"]
     # 天气
     weather = weatherinfo["weather"]
@@ -75,8 +69,6 @@ def get_birthday(birthday, year, today):
         # 今年生日
         birthday = ZhDate(year, r_mouth, r_day).to_datetime().date()
         year_date = birthday
-
-
     else:
         # 获取国历生日的今年对应月和日
         birthday_month = int(birthday.split("-")[1])
@@ -108,22 +100,18 @@ def get_ciba():
     }
     response = requests.get(url, headers=headers)
     data = response.json()
-
     note_en = data["content"]
     note_ch = data["note"]
-
     if len(note_en) > 20:
         note_en2 = note_en[20:]
         note_en = note_en[:20]
     else:
         note_en2 = ""
-
     if len(note_ch) > 20:
         note_ch2 = note_ch[20:]
         note_ch = note_ch[:20]
     else:
         note_ch2 = ""
-
     return note_ch, note_ch2, note_en, note_en2
 
 
@@ -136,18 +124,13 @@ def send_message(to_user, access_token, city_name, weather, max_temperature, min
     day = localtime().tm_mday
     today = datetime.date(datetime(year=year, month=month, day=day))
     week = week_list[today.isoweekday() % 7]
-    # 获取在一起的日子的日期格式
-    love_year = int(config["love_date"].split("-")[0])
-    love_month = int(config["love_date"].split("-")[1])
-    love_day = int(config["love_date"].split("-")[2])
-    love_date = date(love_year, love_month, love_day)
-    # 获取在一起的日期差
-    love_days = str(today.__sub__(love_date)).split(" ")[0]
+
     # 获取所有生日数据
     birthdays = {}
     for k, v in config.items():
         if k[0:5] == "birth":
             birthdays[k] = v
+
     data = {
         "touser": to_user,
         "template_id": config["template_id"],
@@ -172,10 +155,6 @@ def send_message(to_user, access_token, city_name, weather, max_temperature, min
             },
             "max_temperature": {
                 "value": max_temperature,
-                "color": get_color()
-            },
-            "love_day": {
-                "value": love_days,
                 "color": get_color()
             },
             "note_en": {
@@ -206,6 +185,7 @@ def send_message(to_user, access_token, city_name, weather, max_temperature, min
             birthday_data = "距离{}的生日还有{}天".format(value["name"], birth_day)
         # 将生日数据插入data
         data["data"][key] = {"value": birthday_data, "color": get_color()}
+
     headers = {
         'Content-Type': 'application/json',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
@@ -230,11 +210,9 @@ if __name__ == "__main__":
             config = eval(f.read())
     except FileNotFoundError:
         print("推送消息失败，请检查config.txt文件是否与程序位于同一路径")
-        os.system("pause")
         sys.exit(1)
     except SyntaxError:
         print("推送消息失败，请检查配置文件格式是否正确")
-        os.system("pause")
         sys.exit(1)
 
     # 获取accessToken
@@ -248,5 +226,5 @@ if __name__ == "__main__":
     note_ch, note_ch2, note_en, note_en2 = get_ciba()
     # 公众号推送消息
     for user in users:
-        send_message(user, accessToken, city, weather, max_temperature, min_temperature, note_ch, note_ch2, note_en, note_en2)
-    os.system("pause")
+        send_message(user, accessToken, city, weather, max_temperature, min_temperature, note_ch, note_ch2, note_en,
+                     note_en2)
