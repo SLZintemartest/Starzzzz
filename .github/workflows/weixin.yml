@@ -1,9 +1,7 @@
 name: weixin
 on:
   workflow_dispatch:
-  schedule:
-    # 国际标准时间 23:17 = 北京时间次日早上 07:17
-    - cron: '17 23 * * *'
+  
 
 env:
   TZ: 'Asia/Shanghai'
